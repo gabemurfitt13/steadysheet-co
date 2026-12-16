@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steadysheet Co. | Steady spreadsheets and monthly reports, kept working for you</title>
+<meta name="description" content="Steadysheet Co. builds Google Sheets workflows and one-click monthly reports for small nonprofits and service teams. Fixed prices. Your data stays in your own Google account.">
+<style>
+  :root{
+    --ink:#14233b; --navy:#1F3A5F; --blue:#2f6fb3; --sky:#eaf2fb; --paper:#fbfaf7;
+    --muted:#5b6779; --line:#e3e7ee; --amber:#fce8b2; --amberInk:#7a5600;
+    --red:#f4c7c3; --redInk:#8a1c13; --orange:#fad7b5; --orangeInk:#8a4410;
+    --purple:#e1d5f0; --green:#1f8a5b; --radius:16px;
+    --shadow:0 10px 30px rgba(20,35,59,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
+  a{color:var(--blue)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .draft{background:#fff4d6;color:#6b4a00;text-align:center;font-size:.85rem;padding:8px 12px;border-bottom:1px solid #f1dfa6}
+  header{position:sticky;top:0;background:rgba(251,250,247,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;letter-spacing:-.02em;font-size:1.15rem;color:var(--navy);text-decoration:none}
+  .logo span{color:var(--blue)}
+  .nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;align-items:center}
+  .nav ul a{color:var(--ink);text-decoration:none;font-size:.95rem}
+  .btn{display:inline-block;background:var(--navy);color:#fff !important;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:600;border:2px solid var(--navy)}
+  .btn.alt{background:transparent;color:var(--navy) !important}
+  .btn.small{padding:8px 14px;font-size:.9rem}
+  .hero{padding:72px 0 56px;background:linear-gradient(180deg,#eef4fb 0%,var(--paper) 100%)}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .eyebrow{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.82rem;color:var(--navy);font-weight:600;margin-bottom:16px}
+  h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 18px}
+  h2{font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.02em;margin:0 0 12px;line-height:1.2}
+  h3{margin:0 0 8px;font-size:1.15rem}
+  .lead{font-size:1.15rem;color:var(--muted);margin:0 0 26px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.9rem}
+  .trust span::before{content:"✓ ";color:var(--green);font-weight:700}
+  section{padding:72px 0}
+  .section-head{max-width:680px;margin-bottom:36px}
+  .section-head p{color:var(--muted);margin:0}
+  .kicker{color:var(--blue);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+  /* Report mock */
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;font-size:.82rem}
+  .sheet .bar{display:flex;gap:6px;padding:10px 12px;background:#f4f6f9;border-bottom:1px solid var(--line)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#d5dbe5}
+  .sheet .title{background:var(--navy);color:#fff;padding:10px 14px;font-weight:700}
+  .sheet .sub{padding:8px 14px;font-weight:600;color:var(--navy)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:7px 10px;text-align:left;border-bottom:1px solid #eef1f5;white-space:nowrap}
+  th{background:#f7f9fc;color:var(--muted);font-weight:600;font-size:.75rem}
+  td.num,th.num{text-align:right}
+  tr.over td{background:var(--red)} tr.near td{background:var(--amber)} tr.paper td{background:var(--orange)}
+  .pill{font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.6)}
+  .menu-demo{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:10px 14px;font-weight:600;color:var(--navy)}
+  .menu-demo b{background:var(--sky);padding:2px 8px;border-radius:6px}
+  .scroll{overflow-x:auto}
+  /* Problem/solution */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
+  .card ul{padding-left:20px;margin:10px 0 0}
+  .card li{margin:6px 0}
+  .card.problem{border-top:5px solid #d98c7f}
+  .card.solution{border-top:5px solid var(--green)}
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+  .step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative}
+  .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;margin-bottom:12px}
+  .step p{color:var(--muted);margin:0;font-size:.95rem}
+  .walk{display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:start;margin-top:36px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);padding:10px 14px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(0,0,0,.06)}
+  .alerts{padding:0 14px 14px;font-size:.8rem}
+  .alerts div{padding:6px 0;border-top:1px dashed var(--line)}
+  /* Pricing */
+  .pricing{background:#f2f6fb}
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+  .tier{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+  .tier.featured{border:2px solid var(--navy);position:relative}
+  .badge{position:absolute;top:-13px;left:24px;background:var(--navy);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px}
+  .tier .name{font-weight:700;color:var(--navy)}
+  .price{font-size:2.2rem;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+  .price small{font-size:1rem;font-weight:600;color:var(--muted)}
+  .tier .note{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+  .tier ul{padding-left:20px;margin:10px 0 22px;flex:1}
+  .tier li{margin:6px 0;font-size:.95rem}
+  .founding{margin-top:22px;background:#fff;border:1px dashed var(--blue);border-radius:12px;padding:16px 20px;color:var(--ink)}
+  /* FAQ */
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:600}
+  details p{color:var(--muted);margin:10px 0 0}
+  /* CTA */
+  .cta{background:var(--navy);color:#fff;border-radius:24px;padding:48px 32px;text-align:center}
+  .cta p{color:#d6e2f1;max-width:620px;margin:0 auto 22px}
+  .cta .btn{background:#fff;color:var(--navy) !important;border-color:#fff}
+  .placeholder{display:inline-block;margin-top:16px;background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.5);padding:6px 12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem}
+  footer{padding:36px 0;color:var(--muted);font-size:.88rem;text-align:center}
+  @media (max-width:900px){
+    .hero-grid,.two,.walk{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .tiers{grid-template-columns:1fr}
+    .nav ul li:not(.keep){display:none}
+  }
+  @media (max-width:520px){
+    .steps{grid-template-columns:1fr}
+    section{padding:52px 0}
+    .hero{padding:48px 0 40px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#top">Steady<span>sheet</span> Co.</a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li class="keep"><a class="btn small" href="#contact">Book a free call</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Google Sheets workflows & monthly reporting</span>
+        <h1>Steady spreadsheets and monthly reports, kept working for you.</h1>
+        <p class="lead">We turn the spreadsheet you rebuild every month into a clean tracker that totals hours, flags problems early, and produces a formatted monthly report from a simple menu. It's built inside your own Google account.</p>
+        <div class="cta-row">
+          <a class="btn" href="#contact">Book a free 20-minute call</a>
+          <a class="btn alt" href="#pricing">See pricing</a>
+        </div>
+        <div class="trust">
+          <span>Fixed prices</span>
+          <span>Your data stays in your Google account</span>
+          <span>No new software to buy</span>
+        </div>
+      </div>
+
+      <div class="sheet" aria-label="Preview of a one-click monthly report with fictional demo data">
+        <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="menu-demo">Menu: <b>Ops ▾</b> → Generate monthly report</div>
+        <div class="title">Cedar Valley Job Coaching (fictional demo)</div>
+        <div class="sub">Monthly Hours & Documentation Summary - December 2026</div>
+        <div class="scroll">
+        <table>
+          <thead><tr><th>Case ID</th><th>Service</th><th class="num">Authorized</th><th class="num">Used</th><th class="num">Remaining</th><th class="num">% Used</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr class="near"><td>CV-101</td><td>Job Coaching</td><td class="num">40.0</td><td class="num">36.0</td><td class="num">4.0</td><td class="num">90.0%</td><td><span class="pill">APPROACHING CAP</span></td></tr>
+            <tr class="near"><td>CV-102</td><td>Job Coaching</td><td class="num">24.0</td><td class="num">21.0</td><td class="num">3.0</td><td class="num">87.5%</td><td><span class="pill">APPROACHING CAP + PAPERWORK</span></td></tr>
+            <tr><td>CV-103</td><td>Job Development</td><td class="num">30.0</td><td class="num">18.0</td><td class="num">12.0</td><td class="num">60.0%</td><td>OK</td></tr>
+            <tr class="over"><td>CV-104</td><td>Job Coaching</td><td class="num">20.0</td><td class="num">22.0</td><td class="num">-2.0</td><td class="num">110.0%</td><td><span class="pill">OVER CAP</span></td></tr>
+            <tr class="paper"><td>CV-105</td><td>Job Coaching</td><td class="num">16.0</td><td class="num">7.5</td><td class="num">8.5</td><td class="num">46.9%</td><td><span class="pill">MISSING PAPERWORK</span></td></tr>
+            <tr><td>CV-110</td><td>Supported Employment</td><td class="num">10.0</td><td class="num">3.0</td><td class="num">7.0</td><td class="num">30.0%</td><td>OK</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--red)"></i>Over cap</span>
+          <span><i class="sw" style="background:var(--amber)"></i>Approaching cap (85%+)</span>
+          <span><i class="sw" style="background:var(--orange)"></i>Missing paperwork</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problem">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">The monthly scramble</div>
+        <h2>If your month ends with copying, pasting, and double-checking, we can fix that.</h2>
+      </div>
+      <div class="two">
+        <div class="card problem">
+          <h3>Before</h3>
+          <ul>
+            <li>Hours are tracked in several tabs, and totals are re-typed into the report.</li>
+            <li>You find out a case went over its authorized hours after the month is over.</li>
+            <li>Missing sign-offs and notes turn up at the worst time.</li>
+            <li>Only one person knows how the spreadsheet works.</li>
+          </ul>
+        </div>
+        <div class="card solution">
+          <h3>After</h3>
+          <ul>
+            <li>Staff log hours once, in one place, using anonymized case IDs.</li>
+            <li>Remaining hours and % used update automatically for every case.</li>
+            <li>Cases approaching the cap, over the cap, or missing paperwork are highlighted in color.</li>
+            <li>One menu click builds a formatted monthly report as a sheet or Google Doc.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">How the one-click report works</div>
+        <h2>From daily log to monthly report in four steps</h2>
+        <p>Here's the workflow, shown with our fictional Cedar Valley Job Coaching demo.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Log hours</h3><p>Staff enter the date, case ID, hours, documentation status, and sign-off. They can type directly or use a Google Form.</p></div>
+        <div class="step"><h3>Recalculate</h3><p>Choose <em>Recalculate hours & highlight alerts</em>. The sheet works out hours used, remaining, and % used for each authorization.</p></div>
+        <div class="step"><h3>Spot alerts</h3><p>Rows turn red (over cap), amber (85% or more used), orange (missing paperwork), or purple (hours with no authorization).</p></div>
+        <div class="step"><h3>Generate report</h3><p>Choose <em>Generate monthly report</em>. A formatted summary with totals, a case table, and alert lists is ready to share or save as PDF.</p></div>
+      </div>
+
+      <div class="walk">
+        <div class="card">
+          <h3>What you click</h3>
+          <div class="sheet" style="box-shadow:none;margin-top:12px">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;color:var(--navy)">Cedar Valley Ops ▾</div>
+            <div style="padding:8px 14px;background:var(--sky)">1. Recalculate hours & highlight alerts</div>
+            <div style="padding:8px 14px;background:var(--sky);font-weight:700">2. Generate monthly report (sheet)</div>
+            <div style="padding:8px 14px">3. Generate monthly report (Google Doc)</div>
+            <div style="padding:8px 14px;border-top:1px solid var(--line);color:var(--muted)">Clear highlights</div>
+          </div>
+          <p style="color:var(--muted);font-size:.92rem;margin-top:14px">To report on an earlier month, type it on the Settings tab (for example <code>2026-11</code>) and run the report again.</p>
+        </div>
+        <div class="sheet">
+          <div class="title">Monthly report: alert sections</div>
+          <div class="alerts" style="padding-top:8px">
+            <div><strong>UTILIZATION ALERTS</strong></div>
+            <div>🟨 <strong>CV-101</strong>: Approaching cap. 36.0 used of 40.0 (90.0%). 4.0 h remaining.</div>
+            <div>🟨 <strong>CV-102</strong>: Approaching cap. 21.0 used of 24.0 (87.5%). 3.0 h remaining.</div>
+            <div>🟥 <strong>CV-104</strong>: Over authorized hours. 22.0 used of 20.0 (110.0%). Over by 2.0 h.</div>
+            <div><strong>HOURS WITH NO AUTHORIZATION</strong></div>
+            <div>🟪 <strong>CV-111</strong>: 2.0 h across 1 entry. No authorization found for this case in December 2026.</div>
+            <div><strong>MISSING PAPERWORK</strong></div>
+            <div>🟧 <strong>CV-105</strong> · 2026-12-04 · Missing sign-off</div>
+            <div>🟧 <strong>CV-102</strong> · 2026-12-08 · Missing sign-off</div>
+            <div>🟧 <strong>CV-106</strong> · 2026-12-08 · Missing progress note</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">Pricing</div>
+        <h2>Simple, fixed-price packages</h2>
+        <p>You know the price before we start. No hourly surprises.</p>
+      </div>
+      <div class="tiers">
+        <div class="tier">
+          <div class="name">Tracker Tune-Up</div>
+          <div class="price">$150</div>
+          <p class="note">Delivered in 48 hours</p>
+          <ul>
+            <li>We fix and clean up one existing spreadsheet or monthly report</li>
+            <li>Formula repairs, dropdowns, and alert formatting</li>
+            <li>One summary tab plus a short how-to note</li>
+            <li>One revision round</li>
+            <li>Send a blank or dummy-data copy only</li>
+          </ul>
+          <a class="btn alt" href="#contact">Start with a Tune-Up</a>
+        </div>
+        <div class="tier featured">
+          <div class="badge">Most popular</div>
+          <div class="name">Custom Workflow & Reporting Setup</div>
+          <div class="price">$750–$1,200</div>
+          <p class="note">Delivered in 5–7 business days</p>
+          <ul>
+            <li>Intake form, tracker, and dashboard built for your workflow</li>
+            <li>Remaining-hours tracking with automatic alerts</li>
+            <li>One-click monthly report (sheet, plus optional Google Doc)</li>
+            <li>Handover walkthrough, 2 revision rounds, 30 days of support</li>
+            <li>Built in your own Google account</li>
+          </ul>
+          <a class="btn" href="#contact">Get a fixed quote</a>
+        </div>
+        <div class="tier">
+          <div class="name">Monthly Ops & Reporting Retainer</div>
+          <div class="price">$350<small>/month</small></div>
+          <p class="note">Month to month, cancel anytime</p>
+          <ul>
+            <li>Ongoing updates as your programs and rules change</li>
+            <li>New report templates when you need them</li>
+            <li>Formula and script upkeep</li>
+            <li>Monthly check that your report runs cleanly</li>
+            <li>Priority small tweaks</li>
+          </ul>
+          <a class="btn alt" href="#contact">Ask about a retainer</a>
+        </div>
+      </div>
+      <div class="founding"><strong>Founding clients:</strong> Our first 3 Custom Setup clients pay <strong>$450</strong> in exchange for a short testimonial.</div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="kicker">FAQ</div>
+        <h2>Questions people usually ask</h2>
+      </div>
+      <details open>
+        <summary>Where does our data live? Do you see it?</summary>
+        <p>Your data stays in <strong>your own Google account or Google Workspace</strong>. We build the tracker and reports there, and you own every file. We design around anonymized IDs instead of names, and we don't take custody of your records. If something needs troubleshooting, you can share your screen or send a blank or dummy-data copy.</p>
+      </details>
+      <details>
+        <summary>Do you handle health or medical information?</summary>
+        <p>No. We don't collect, store, or work with health information (PHI). Our trackers use case or record IDs, and we ask for blank or sample copies when we review an existing sheet. If a project would require handling health information, we'll decline it.</p>
+      </details>
+      <details>
+        <summary>Do we need to buy any software or add-ons?</summary>
+        <p>No. We use Google Sheets, Forms, Docs, and Apps Script, which are already part of Google. We don't add third-party add-ons that would touch your data.</p>
+      </details>
+      <details>
+        <summary>Will our staff need to learn something new?</summary>
+        <p>Very little. Staff keep entering rows the way they do now, with a few dropdowns to keep entries consistent. Reports come from a menu at the top of the sheet. Every setup includes a handover walkthrough and a how-to.</p>
+      </details>
+      <details>
+        <summary>Can you fix a spreadsheet we already have?</summary>
+        <p>Yes. The $150 Tracker Tune-Up repairs formulas, cleans up the layout, and adds alerts and a summary tab within 48 hours. Please send a blank or dummy-data copy.</p>
+      </details>
+      <details>
+        <summary>Is the monthly report a billing or compliance determination?</summary>
+        <p>No. It's an operational summary that helps you spot issues early. Decisions about billing, audits, and compliance stay with your organization.</p>
+      </details>
+      <details>
+        <summary>Who owns the finished tracker?</summary>
+        <p>You do. It lives in your Google account, and you can keep using it, copy it, or change it after handover.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta">
+        <h2>Want your monthly report to take one click?</h2>
+        <p>Tell us what you track by hand every month. We'll show you the demo and suggest the smallest fix that helps, with a fixed price.</p>
+        <div><span class="placeholder">Direct studio email opening shortly. Reply to our intro note to schedule a 10-minute look.</span></div>
+        <!-- STUDIO EMAIL GOES HERE: once the dedicated studio Gmail exists (the handle Gabe approved; see OFFER_AND_PRICING.md),
+             replace the line above with: <a class="btn" href="mailto:STUDIO_EMAIL?subject=Free%2010-minute%20look">Book a free 10-minute look</a>
+             Never publish an address the studio does not own, and never use Gabe's personal or speaking addresses. -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 Steadysheet Co. · Google Sheets workflows & monthly reporting · Demo data shown is fictional.
+  </div>
+</footer>
+</body>
+</html>
